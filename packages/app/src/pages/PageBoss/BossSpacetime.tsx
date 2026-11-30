@@ -99,7 +99,7 @@ const getSpacetimeWarningHighlights = ({ skill, bossPos, _playerPos, extraState 
     return rectangleBorder(bossPos, boss2Pos);
 };
 
-export const PageBossSpacetime = () => (
+export const BossSpacetime = () => (
     <BattleBoss<SpacetimeSkill, SpacetimeExtraState, SpacetimeGameMessage>
         config={{
             game: 'boss/spacetime',

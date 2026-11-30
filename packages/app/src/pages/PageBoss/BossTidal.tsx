@@ -39,7 +39,7 @@ interface TidalGameMessage {
     winner?: 0 | 1 | 'draw';
 }
 
-export const PageBossTidal = () => (
+export const BossTidal = () => (
     <BattleBoss<TidalSkill, TidalExtraState, TidalGameMessage>
         config={{
             game: 'boss/tidal',

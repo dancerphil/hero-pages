@@ -3,6 +3,7 @@ export interface NovelRow {
     name: string;
     paragraph: number;
     updatedAt: number;
+    knownParagraph?: number;
 }
 
 export interface AdminNovelRow {

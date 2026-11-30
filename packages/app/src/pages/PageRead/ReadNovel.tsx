@@ -27,7 +27,7 @@ export const ReadNovel = ({ uuid }: { uuid: string }) => {
     }, [uuid, user]);
 
     const handleRename = async (name: string) => {
-        await updateNovelRow(uuid, { name });
+        await updateNovelRow(uuid, { name, updatedAt: Date.now() });
         setNovel(prev => prev && { ...prev, row: { ...prev.row, name } });
     };
 

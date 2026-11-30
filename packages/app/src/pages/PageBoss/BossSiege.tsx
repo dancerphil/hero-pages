@@ -77,7 +77,7 @@ const getWarningHighlights = ({ skill, bossPos: _bossPos, playerPos: _playerPos,
     return dedup(allHitCells);
 };
 
-export const PageBossSiege = () => (
+export const BossSiege = () => (
     <BattleBoss<SiegeSkill, SiegeExtraState, SiegeGameMessage>
         config={{
             game: 'boss/siege',

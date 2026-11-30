@@ -14,6 +14,8 @@ export const getOffsets = ({ paragraphs, charsPerLine, lineHeight, paragraphGap 
     return result;
 };
 
+export const getPercent = (paragraph: number, total: number) => Math.round(paragraph / total * 100);
+
 export const findIndex = (offsets: number[], y: number) => {
     let low = 0;
     let high = offsets.length - 2;

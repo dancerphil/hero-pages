@@ -29,12 +29,19 @@ export const novelRoutes = new Hono<AppEnv>()
         return c.json({ text: await object.text() });
     })
     .patch('/:uuid', requireUser, async (c) => {
-        const { name, paragraph, updatedAt } = await c.req.json<NovelRow>();
+        const { name, updatedAt } = await c.req.json<Pick<NovelRow, 'name' | 'updatedAt'>>();
         const row = await c.env.DB.prepare(
-            'UPDATE novel SET name = ?, paragraph = ?, updated_at = ? WHERE uuid = ? AND user_id = ? RETURNING uuid',
+            'UPDATE novel SET name = ?, updated_at = ? WHERE uuid = ? AND user_id = ? RETURNING uuid',
         )
-            .bind(name, paragraph, updatedAt, c.req.param('uuid'), c.get('user').id)
+            .bind(name, updatedAt, c.req.param('uuid'), c.get('user').id)
             .first();
         if (!row) return c.json({ error: '小说不存在' }, 404);
+        return c.json({ ok: true });
+    })
+    .put('/:uuid/paragraph', requireUser, async (c) => {
+        const { paragraph } = await c.req.json<Pick<NovelRow, 'paragraph'>>();
+        await c.env.DB.prepare('UPDATE novel SET paragraph = MAX(paragraph, ?) WHERE uuid = ? AND user_id = ?')
+            .bind(paragraph, c.req.param('uuid'), c.get('user').id)
+            .run();
         return c.json({ ok: true });
     });

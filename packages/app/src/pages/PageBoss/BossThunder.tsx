@@ -97,7 +97,7 @@ const getBoss3WarningHighlights = ({ skill, bossPos, playerPos }: { skill: Boss3
     return getThunderCutWarning(bossPos);
 };
 
-export const PageBossThunder = () => (
+export const BossThunder = () => (
     <BattleBoss<Boss3Skill, Boss3ExtraState, Boss3GameMessage>
         config={{
             game: 'boss/thunder',

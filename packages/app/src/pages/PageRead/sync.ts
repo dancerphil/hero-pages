@@ -1,6 +1,6 @@
-import { apiGetNovels, apiGetNovelText, apiPatchNovel, apiPostNovel } from '@/api/novel';
+import { apiGetNovels, apiGetNovelText, apiPatchNovel, apiPostNovel, apiPutNovelParagraph } from '@/api/novel';
 import type { NovelRow } from '@/shared/novel';
-import { getNovel, getNovelRows, putNovel, putNovelRow } from './db';
+import { getNovel, getNovelRows, putNovel, updateNovelRow } from './db';
 
 export async function uploadNovel(row: NovelRow) {
     const novel = await getNovel(row.uuid);
@@ -22,14 +22,18 @@ async function doSync() {
     await Promise.all([
         ...local.map(async (row) => {
             const server = remoteByUuid.get(row.uuid);
-            if (server && row.updatedAt > server.updatedAt) {
-                await apiPatchNovel(row);
+            if (!server) return;
+            if (row.updatedAt > server.updatedAt) {
+                await apiPatchNovel({ uuid: row.uuid, name: row.name, updatedAt: row.updatedAt });
+            }
+            if (row.paragraph > server.paragraph) {
+                await apiPutNovelParagraph({ uuid: row.uuid, paragraph: row.paragraph });
             }
         }),
         ...remote.map(async (row) => {
             const current = localByUuid.get(row.uuid);
             if (current && row.updatedAt > current.updatedAt) {
-                await putNovelRow(row);
+                await updateNovelRow(row.uuid, { name: row.name, updatedAt: row.updatedAt });
             }
         }),
     ]);

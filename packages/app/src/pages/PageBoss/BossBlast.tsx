@@ -80,7 +80,7 @@ interface BossGameMessage {
     winner?: 0 | 1 | 'draw';
 }
 
-export const PageBossBlast = () => (
+export const BossBlast = () => (
     <BattleBoss<BossSkill, Record<string, never>, BossGameMessage>
         config={{
             game: 'boss/blast',

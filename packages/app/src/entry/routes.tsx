@@ -1,10 +1,5 @@
 import type { RouteObject } from 'react-router';
-import { PageBossBlast } from '@/pages/PageBossBlast';
-import { PageBossSiege } from '@/pages/PageBossSiege';
-import { PageBossSpacetime } from '@/pages/PageBossSpacetime';
-import { PageBossThunder } from '@/pages/PageBossThunder';
-import { PageBossTidal } from '@/pages/PageBossTidal';
-import { PageBossTornado } from '@/pages/PageBossTornado';
+import { PageBoss } from '@/pages/PageBoss';
 import { PageHome } from '@/pages/PageHome';
 import { PagePoetryHeart } from '@/pages/PagePoetryHeart';
 import { AppAchievement } from './AppAchievement';
@@ -47,12 +42,7 @@ export const routes: RouteObject[] = [
     { path: 'puzzle/*', element: <AppPuzzle /> },
     { path: 'games/*', element: <AppGames /> },
     { path: 'poetry-heart', element: <PagePoetryHeart /> },
-    { path: 'boss/blast', element: <PageBossBlast /> },
-    { path: 'boss/tornado', element: <PageBossTornado /> },
-    { path: 'boss/thunder', element: <PageBossThunder /> },
-    { path: 'boss/spacetime', element: <PageBossSpacetime /> },
-    { path: 'boss/tidal', element: <PageBossTidal /> },
-    { path: 'boss/siege', element: <PageBossSiege /> },
+    { path: 'boss', element: <PageBoss /> },
     { path: '52', element: <PageFiveInTwo />, handle: { title: '幻兽爱合成' } },
     { path: 'ad-analyzer', element: <PageAdAnalyzer />, handle: { title: 'ad-analyzer' } },
     { path: 'age', element: <PageAge />, handle: { title: 'age' } },

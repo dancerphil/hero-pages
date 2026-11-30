@@ -43,7 +43,7 @@ export const Read = () => {
     };
 
     const handleRename = async (uuid: string, name: string) => {
-        await updateNovelRow(uuid, { name });
+        await updateNovelRow(uuid, { name, updatedAt: Date.now() });
         setNovels(await getNovelRows());
     };
 

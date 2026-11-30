@@ -46,7 +46,7 @@ interface Boss2GameMessage {
     winner?: 0 | 1 | 'draw';
 }
 
-export const PageBossTornado = () => (
+export const BossTornado = () => (
     <BattleBoss<Boss2Skill, Boss2ExtraState, Boss2GameMessage>
         config={{
             game: 'boss/tornado',

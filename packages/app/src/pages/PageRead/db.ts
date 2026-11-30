@@ -47,16 +47,10 @@ export async function putNovel(row: NovelRow, text: string) {
     await toDone(tx);
 }
 
-export async function putNovelRow(row: NovelRow) {
-    const tx = await transaction(['novels'], 'readwrite');
-    tx.objectStore('novels').put(row);
-    await toDone(tx);
-}
-
-export async function updateNovelRow(uuid: string, patch: Partial<Pick<NovelRow, 'name' | 'paragraph'>>) {
+export async function updateNovelRow(uuid: string, patch: Partial<Omit<NovelRow, 'uuid'>>) {
     const tx = await transaction(['novels'], 'readwrite');
     const store = tx.objectStore('novels');
     const row = await toPromise<NovelRow>(store.get(uuid));
-    store.put({ ...row, ...patch, updatedAt: Date.now() });
+    store.put({ ...row, ...patch });
     await toDone(tx);
 }

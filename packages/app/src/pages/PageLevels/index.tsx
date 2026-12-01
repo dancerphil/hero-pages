@@ -15,10 +15,10 @@ export function PageLevels() {
         load();
     }, []);
 
-    async function remove(id: number) {
+    async function remove(uuid: string) {
         if (!window.confirm('确定删除这个关卡？')) return;
-        await apiDeleteLevel({ id });
-        setLevels(levels.filter(level => level.id !== id));
+        await apiDeleteLevel({ uuid });
+        setLevels(levels.filter(level => level.uuid !== uuid));
     }
 
     if (levels.length === 0) {
@@ -33,16 +33,16 @@ export function PageLevels() {
     return (
         <SimpleGrid cols={{ base: 1, sm: 2, md: 3 }}>
             {levels.map(level => (
-                <Card key={level.id} withBorder>
+                <Card key={level.uuid} withBorder>
                     <Card.Section>
-                        <Image src={`/api/levels/${level.id}/image`} h={160} fit="cover" />
+                        <Image src={`/api/levels/${level.uuid}/image`} h={160} fit="cover" />
                     </Card.Section>
                     <Stack gap="xs" mt="sm">
                         <Text fw={500}>{level.name}</Text>
                         <Text size="sm" c="dimmed">{level.cols} × {level.rows}</Text>
                         <Group grow>
-                            <Button size="xs" onClick={() => navigate(`/puzzle/play/${level.id}`)}>开始</Button>
-                            <Button size="xs" variant="light" color="red" onClick={() => remove(level.id)}>删除</Button>
+                            <Button size="xs" onClick={() => navigate(`/puzzle/${level.uuid}`)}>开始</Button>
+                            <Button size="xs" variant="light" color="red" onClick={() => remove(level.uuid)}>删除</Button>
                         </Group>
                     </Stack>
                 </Card>

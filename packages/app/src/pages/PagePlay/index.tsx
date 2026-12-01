@@ -6,17 +6,17 @@ import type { LevelRow } from '@/shared/level';
 import { CanvasPuzzle } from '@/components/Canvas/CanvasPuzzle';
 
 export function PagePlay() {
-    const { id } = useParams();
+    const { uuid } = useParams();
     const [level, setLevel] = useState<LevelRow | null>(null);
     const [round, setRound] = useState(0);
     const [completed, setCompleted] = useState(false);
 
     useEffect(() => {
         async function load() {
-            setLevel(await apiGetLevel({ id }));
+            setLevel(await apiGetLevel({ uuid }));
         }
         load();
-    }, [id]);
+    }, [uuid]);
 
     if (!level) return <Loader m="xl" />;
 
@@ -33,7 +33,7 @@ export function PagePlay() {
             </Group>
             <CanvasPuzzle
                 key={round}
-                src={`/api/levels/${level.id}/image`}
+                src={`/api/levels/${level.uuid}/image`}
                 cols={level.cols}
                 rows={level.rows}
                 onComplete={() => setCompleted(true)}

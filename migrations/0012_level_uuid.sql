@@ -1,0 +1,11 @@
+DROP TABLE level;
+
+CREATE TABLE level (
+  uuid TEXT PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES user(id) ON DELETE CASCADE,
+  name TEXT NOT NULL,
+  image_key TEXT NOT NULL,
+  rows INTEGER NOT NULL CHECK (rows BETWEEN 2 AND 10),
+  cols INTEGER NOT NULL CHECK (cols BETWEEN 2 AND 10),
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);

@@ -35,7 +35,7 @@ export function AppPuzzle() {
                 <Routes>
                     <Route index element={<PageLevels />} />
                     <Route path="new" element={<PageNewLevel />} />
-                    <Route path="play/:id" element={<PagePlay />} />
+                    <Route path=":uuid" element={<PagePlay />} />
                 </Routes>
             )}
             <ModalAuth

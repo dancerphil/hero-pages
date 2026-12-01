@@ -2,7 +2,7 @@ import { Hono } from 'hono';
 import type { LevelRow } from '@/shared/level';
 import { requireUser, type AppEnv } from './session';
 
-const LEVEL_COLUMNS = 'id, name, rows, cols, created_at AS createdAt';
+const LEVEL_COLUMNS = 'uuid, name, rows, cols, created_at AS createdAt';
 const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
 
@@ -25,25 +25,26 @@ export const levelRoutes = new Hono<AppEnv>()
         const rowCount = Number(rows);
         if (!isSide(colCount) || !isSide(rowCount)) return c.json({ error: '列数和行数需为 2–10 的整数' }, 400);
 
-        const imageKey = `${c.get('user').id}/${crypto.randomUUID()}`;
+        const uuid = crypto.randomUUID();
+        const imageKey = `${c.get('user').id}/${uuid}`;
         await c.env.IMAGES.put(imageKey, image, { httpMetadata: { contentType: image.type } });
         const level = await c.env.DB.prepare(
-            `INSERT INTO level (user_id, name, image_key, rows, cols) VALUES (?, ?, ?, ?, ?) RETURNING ${LEVEL_COLUMNS}`,
+            `INSERT INTO level (uuid, user_id, name, image_key, rows, cols) VALUES (?, ?, ?, ?, ?, ?) RETURNING ${LEVEL_COLUMNS}`,
         )
-            .bind(c.get('user').id, name.trim(), imageKey, rowCount, colCount)
+            .bind(uuid, c.get('user').id, name.trim(), imageKey, rowCount, colCount)
             .first<LevelRow>();
         return c.json(level);
     })
-    .get('/:id', requireUser, async (c) => {
-        const level = await c.env.DB.prepare(`SELECT ${LEVEL_COLUMNS} FROM level WHERE id = ? AND user_id = ?`)
-            .bind(c.req.param('id'), c.get('user').id)
+    .get('/:uuid', requireUser, async (c) => {
+        const level = await c.env.DB.prepare(`SELECT ${LEVEL_COLUMNS} FROM level WHERE uuid = ? AND user_id = ?`)
+            .bind(c.req.param('uuid'), c.get('user').id)
             .first<LevelRow>();
         if (!level) return c.json({ error: '关卡不存在' }, 404);
         return c.json(level);
     })
-    .get('/:id/image', requireUser, async (c) => {
-        const row = await c.env.DB.prepare('SELECT image_key FROM level WHERE id = ? AND user_id = ?')
-            .bind(c.req.param('id'), c.get('user').id)
+    .get('/:uuid/image', requireUser, async (c) => {
+        const row = await c.env.DB.prepare('SELECT image_key FROM level WHERE uuid = ? AND user_id = ?')
+            .bind(c.req.param('uuid'), c.get('user').id)
             .first<{ image_key: string }>();
         if (!row) return c.json({ error: '关卡不存在' }, 404);
         const object = await c.env.IMAGES.get(row.image_key);
@@ -55,9 +56,9 @@ export const levelRoutes = new Hono<AppEnv>()
             },
         });
     })
-    .delete('/:id', requireUser, async (c) => {
-        const row = await c.env.DB.prepare('DELETE FROM level WHERE id = ? AND user_id = ? RETURNING image_key')
-            .bind(c.req.param('id'), c.get('user').id)
+    .delete('/:uuid', requireUser, async (c) => {
+        const row = await c.env.DB.prepare('DELETE FROM level WHERE uuid = ? AND user_id = ? RETURNING image_key')
+            .bind(c.req.param('uuid'), c.get('user').id)
             .first<{ image_key: string }>();
         if (!row) return c.json({ error: '关卡不存在' }, 404);
         await c.env.IMAGES.delete(row.image_key);

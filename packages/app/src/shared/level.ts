@@ -1,5 +1,5 @@
 export interface LevelRow {
-    id: number;
+    uuid: string;
     name: string;
     rows: number;
     cols: number;

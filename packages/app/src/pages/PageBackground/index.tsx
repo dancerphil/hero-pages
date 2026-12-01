@@ -1,9 +1,9 @@
+import c from '@/styles/simplePage.module.css';
 import '@/styles';
-import './index.css';
 import { Background } from './Background';
 
 export const PageBackground = () => (
-    <div className="simplePage">
+    <div className={c.simplePage}>
         <Background />
     </div>
 );

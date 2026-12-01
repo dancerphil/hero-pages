@@ -1,1 +1,0 @@
-import './simplePage.css';

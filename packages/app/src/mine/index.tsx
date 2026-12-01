@@ -1,3 +1,4 @@
+import c from '@/styles/simplePage.module.css';
 import '@/styles';
 import { initBlock } from './region';
 import { Mine } from './components/Mine';
@@ -6,7 +7,7 @@ import { Mine } from './components/Mine';
 initBlock();
 
 export const PageMine = () => (
-    <div className="simplePage">
+    <div className={c.simplePage}>
         <Mine />
     </div>
 );

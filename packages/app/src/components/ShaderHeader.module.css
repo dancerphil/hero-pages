@@ -1,9 +1,9 @@
 .header {
   position: relative;
-  color: #fff;
+  color: var(--mantine-color-white);
   text-align: center;
-  background-color: #159957;
-  background-image: linear-gradient(120deg, #155799, #159957);
+  background-color: var(--mantine-color-teal-6);
+  background-image: linear-gradient(120deg, var(--mantine-color-blue-6), var(--mantine-color-teal-6));
   padding: 80px 100px;
 }
 

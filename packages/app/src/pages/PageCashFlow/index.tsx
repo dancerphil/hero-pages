@@ -1,10 +1,10 @@
 import { MantineProvider } from '@/components/MantineProvider';
 import '@/styles';
-import '@/styles/simplePage';
+import c from '@/styles/simplePage.module.css';
 import { CashFlow } from './CashFlow';
 
 export const PageCashFlow = () => (
-    <div className="simplePage">
+    <div className={c.simplePage}>
         <MantineProvider>
             <CashFlow />
         </MantineProvider>

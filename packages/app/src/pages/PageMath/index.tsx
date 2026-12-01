@@ -2,6 +2,7 @@ import { Fragment } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router';
 import { Box, Container, Divider, NavLink, Paper } from '@mantine/core';
 import { Markdown } from '@hero-u/mantine';
+import c from '@/styles/simplePage.module.css';
 import { MantineProvider } from '@/components/MantineProvider';
 import '@/styles';
 import { mathArticles } from './contents';
@@ -16,7 +17,7 @@ export const PageMath = () => {
     }
 
     return (
-        <div className="simplePage">
+        <div className={c.simplePage}>
             <MantineProvider>
                 <Box pos="fixed" top={60} left={12}>
                     <Paper withBorder shadow="md" p={4}>

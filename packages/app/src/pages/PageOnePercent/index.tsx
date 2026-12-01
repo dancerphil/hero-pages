@@ -1,7 +1,8 @@
+import c from '@/styles/simplePage.module.css';
 import { App } from './App';
 
 export const PageOnePercent = () => (
-    <div className="simplePage">
+    <div className={c.simplePage}>
         <App />
     </div>
 );

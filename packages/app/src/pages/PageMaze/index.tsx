@@ -1,9 +1,9 @@
+import c from '@/styles/simplePage.module.css';
 import '@/styles';
-import './index.css';
 import { Maze } from './Maze';
 
 export const PageMaze = () => (
-    <div className="simplePage">
+    <div className={c.simplePage}>
         <Maze />
     </div>
 );

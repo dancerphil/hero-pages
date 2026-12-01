@@ -4,7 +4,7 @@
   justify-content: center;
   min-height: 100vh;
   width: 80vw;
-  margin: 0 auto !important;
+  margin: 0 auto;
 }
 
 .simplePage h1 {

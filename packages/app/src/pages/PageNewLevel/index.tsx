@@ -3,6 +3,7 @@ import { Button, FileInput, Group, Image, NumberInput, Stack, Text, TextInput } 
 import { notifications } from '@mantine/notifications';
 import { useNavigate } from 'react-router';
 import { apiPostLevel } from '@/api/level';
+import { compressImage, IMAGE_MAX_BYTES } from '@/utils/image';
 
 export function PageNewLevel() {
     const navigate = useNavigate();
@@ -10,6 +11,7 @@ export function PageNewLevel() {
     const [cols, setCols] = useState<number | string>(4);
     const [rows, setRows] = useState<number | string>(4);
     const [file, setFile] = useState<File | null>(null);
+    const [compressed, setCompressed] = useState(false);
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
 
@@ -19,6 +21,22 @@ export function PageNewLevel() {
         if (!preview) return;
         return () => URL.revokeObjectURL(preview);
     }, [preview]);
+
+    async function changeFile(next: File | null) {
+        setError('');
+        setCompressed(false);
+        if (!next || next.size <= IMAGE_MAX_BYTES) {
+            setFile(next);
+            return;
+        }
+        try {
+            setFile(await compressImage(next));
+            setCompressed(true);
+        }
+        catch (error_) {
+            setError((error_ as Error).message);
+        }
+    }
 
     async function submit() {
         if (!file) return;
@@ -45,7 +63,8 @@ export function PageNewLevel() {
     return (
         <Stack maw={480}>
             <TextInput label="关卡名称" value={name} onChange={event => setName(event.currentTarget.value)} />
-            <FileInput label="图片" placeholder="选择图片" accept="image/*" value={file} onChange={setFile} />
+            <FileInput label="图片" placeholder="选择图片" accept="image/*" value={file} onChange={changeFile} />
+            {compressed && <Text c="orange" size="sm">图片超过 2MB，已自动压缩为 WebP</Text>}
             {preview && <Image src={preview} h={200} fit="contain" />}
             <Group grow>
                 <NumberInput label="列数 m" min={2} max={10} value={cols} onChange={setCols} />

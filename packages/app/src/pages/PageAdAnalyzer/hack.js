@@ -1,9 +1,9 @@
 /* eslint-disable hero-u/no-javascript-source */
 // ==UserScript==
-// @name         Auto M/D/G/C
+// @name         Auto M/D/G/R/C
 // @namespace    https://tampermonkey.net/
 // @version      2026-11-16
-// @description  自动依次按 C→G→D→M，四个方形按钮右对齐、垂直错开固定在右上角，共用一个 1000ms 定时器；【C9】【IC4】互斥开关，开启后按 9 派发对应 chain
+// @description  自动依次按 C→G→R→D→M，五个方形按钮右对齐、垂直错开固定在右上角，共用一个 1000ms 定时器；【C9】【IC4】互斥开关，开启后按 9 派发对应 chain
 // @author       You
 // @match        https://g1tyx.github.io/antimatter-dimensions/new/
 // @icon         https://www.google.com/s2/favicons?sz=64&domain=github.io
@@ -25,19 +25,20 @@
     const GAP_Y = 4; // 垂直 gap
     const TOP0 = 22; // 第一个按钮的 top
 
-    // 按钮从上到下的摆放顺序：M / D / G / C（全部 right: 0，仅 top 不同）
+    // 按钮从上到下的摆放顺序：M / D / G / R / C（全部 right: 0，仅 top 不同）
     const KEYS = [
         { key: 'm', code: 'KeyM', keyCode: 77 },
         { key: 'd', code: 'KeyD', keyCode: 68 },
         { key: 'g', code: 'KeyG', keyCode: 71 },
+        { key: 'r', code: 'KeyR', keyCode: 82 },
         { key: 'c', code: 'KeyC', keyCode: 67 },
     ].map((k, i) => ({
         ...k,
-        top: TOP0 + i * (SIZE + GAP_Y), // 22 / 46 / 70 / 94
+        top: TOP0 + i * (SIZE + GAP_Y), // 22 / 46 / 70 / 94 / 118
     }));
 
-    // 每个 tick 内的触发顺序：反过来 → C, G, D, M
-    const PRESS_ORDER = ['c', 'g', 'd', 'm'];
+    // 每个 tick 内的触发顺序：反过来 → C, G, R, D, M
+    const PRESS_ORDER = ['c', 'g', 'r', 'd', 'm'];
 
     const PLANNER_TOP = TOP0 + KEYS.length * (SIZE + GAP_Y); // C9 按钮位于 C 之下
     const PLANNER_INTERVAL = 200; // 规划标记的界面刷新间隔，单位毫秒
@@ -45,7 +46,7 @@
     const PLANNER_STEPS = [3, 4, 5, 6, 8, 10, 12, 15, 1];
     const SEQUENCE = '1-2-3-4-5-T-T-T-6-3-2-1-1-1-T-T-T-T-T-5-7-4-T-T-6-8-4-2-2-2-T-T-7-4-4-3-3-3-2-1-1-T-T-T-T-T-T-6-5-5-1-1-1-T-T-T-T-T-T-T-T-8-3-3-2-2-1-1-1-T-T-T-T-T-T-5-6-1-1-5-3-6-8-7-7-4-4-4-4-3-3-2-1-2-2-2-2-1-1-T-T-T-T-T-T-T-T-T-T-T-T-T-T-T-T-T-T-T-5-2-1-1-T-T-T-T-3-T-6-7-4-4-2-2-T-8-3-3-1-1-T-T-T-T-6-5-5-T-T-3-2-1-1-1-T-T-T-T-T-7-4-T-T-5-6-8-4-2-2-2-T-T-5-7-4-4-3-3-3-2-1-1-1-1-1-T-T-T-T-T-T-T-T-T-T-T-T-T-T-6-5-8-3-3-2-2-1-1-1-T-T-T-T-T-T-6-1-1-3-6-5-5-8-7-7-4-4-4-4-3-3-2-1-2-2-2-2-1-1-T-T-T-T-T-T-T-T-T-T-T-T-T-T-T-T-T-T-T-2-1-T-T-T-3-6-7-4-4-2-2-8-5-5-3-3-1-1-1-T-T-T-T-T-T-T-T-T-6-3-2-1-1-1-T-T-T-T-T-5-7-4-T-T-6-8-4-2-2-2-T-T-7-4-4-3-3-3-2-1-1-T-T-T-T-T-T-6-5-5-1-1-1-T-T-T-T-T-T-T-T-8-3-3-2-2-1-1-1-T-T-T-T-T-T-5-6-1-1-5-3-6-8-7-7-4-4-4-4-3-3-2-1-2-2-2-2-1-1-T-T-T-T-T-T-T-T-T-T-T-T-T-T-T-T-T-T-T-5-2-1-1-T-T-T-T-3-T-6-7-4-4-2-2-T-8-3-3-1-1-T-T-T-T-6-5-5-T-T-3-2-1-1-1-T-T-T-T-T-7-4-T-T-5-6-8-4-2-2-2-T-T-5-7-4-4-3-3-3-2-1-1-1-1-1-T-T-T-T-T-T-T-T-T-T-T-T-T-T-6-5-8-3-3-2-2-1-1-1-T-T-T-T-T-T-6-1-1-3-6-5-5-8-7-7-4-4-4-4-3-3-2-1-2-2-2-2-1-1-T-T-T-T-T-T-T-T-T-T-T-T-T-T-T-T-T-T-T-2-1-T-T-T-3-6-7-4-4-2-2-8-5-5-3-3-1-1-1-T-T-T-T-T-T-T-T-T-6-3-2-1-1-1-T-T-T-T-T-5-7-4-T-T-6-8-4-2-2-2-T-T-7-4-4-3-3-3-2-1-1-T-T-T-T-T-T-6-5-5-1-1-1-T-T-T-T-T-T-T-T-8-3-3-2-2-1-1-1-T-T-T-T-T-T-5-6-1-1-5-3-6-8-7-7-4-4-4-4-3-3-2-1-2-2-2-2-1-1-T-T-T-T-T-T-T-T-T-T-T-T-T-T-T-T-T-T-T-5-2-1-1-T-T-T-T-3-T';
 
-    /* ---------- 焦点记录（四个键共用） ---------- */
+    /* ---------- 焦点记录（五个键共用） ---------- */
     let lastFocused = null;
     function onFocusIn(e) {
         lastFocused = e.target;
@@ -73,7 +74,7 @@
     }
 
     /* ---------- 共享状态与唯一定时器 ---------- */
-    const enabled = { m: false, d: false, g: false, c: false };
+    const enabled = { m: false, d: false, g: false, r: false, c: false };
     const byKey = {}; // key -> 实例
     let timer = null; // 全局唯一的 interval
 
@@ -81,7 +82,7 @@
         return PRESS_ORDER.some(k => enabled[k]);
     }
 
-    // 每次 tick：按 C → G → D → M 的顺序，触发当前开启的键
+    // 每次 tick：按 C → G → R → D → M 的顺序，触发当前开启的键
     function tick() {
         const seq = PRESS_ORDER.filter(k => enabled[k]);
         if (!seq.length) return;
@@ -145,7 +146,7 @@
         return btn;
     }
 
-    /* ---------- 创建四个按键开关 ---------- */
+    /* ---------- 创建五个按键开关 ---------- */
     const instances = [];
     const api = {};
 
@@ -340,7 +341,7 @@
 
     /* ---------- 全局控制 ---------- */
     api.startAll = () => {
-        // 先全部置为开启，再启动 timer，这样第一次 tick 就是完整的 C→G→D→M
+        // 先全部置为开启，再启动 timer，这样第一次 tick 就是完整的 C→G→R→D→M
         PRESS_ORDER.forEach((k) => {
             if (enabled[k]) return;
             enabled[k] = true;
@@ -385,6 +386,6 @@
 
     window.__mAuto = api;
 
-    console.log('右上角已注入六个方形按钮（M / D / G / C / C9 / IC4），共用一个 1000ms 定时器，按 C → G → D → M 依次触发；C9 / IC4 互斥开关，开启后按 9 派发对应 chain。');
+    console.log('右上角已注入七个方形按钮（M / D / G / R / C / C9 / IC4），共用一个 1000ms 定时器，按 C → G → R → D → M 依次触发；C9 / IC4 互斥开关，开启后按 9 派发对应 chain。');
     console.log('控制命令示例：__mAuto.m.start() / __mAuto.d.stop() / __mAuto.startAll() / __mAuto.destroy()');
 })();

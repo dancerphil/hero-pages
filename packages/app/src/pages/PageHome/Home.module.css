@@ -4,7 +4,7 @@
   padding: 60px 0;
 
   & a {
-    color: #1e6bb8;
+    color: var(--mantine-color-blue-6);
     text-decoration: none;
 
     &:hover {
@@ -17,5 +17,5 @@
   margin-bottom: 16px;
   font-size: 20px;
   font-weight: 500;
-  color: #159957;
+  color: var(--mantine-color-teal-6);
 }

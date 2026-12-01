@@ -79,7 +79,7 @@ export const ViewNovel = ({ novel, text, onBack, onRename }: ViewNovelProps) => 
     }, [user, novel.uuid, paragraphs]);
 
     const index = findIndex(offsets, scrollTop);
-    const end = Math.min(paragraphs.length, findIndex(offsets, scrollTop + viewHeight) + 1);
+    const end = Math.min(paragraphs.length, findIndex(offsets, scrollTop + viewHeight * 2) + 1);
 
     useLayoutEffect(() => {
         const el = listRef.current;

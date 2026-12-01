@@ -1,11 +1,11 @@
 import { MantineProvider } from '@/components/MantineProvider';
 import '@mantine/dates/styles.css';
 import '@/styles';
-import '@/styles/simplePage';
+import c from '@/styles/simplePage.module.css';
 import { Age } from './Age';
 
 export const PageAge = () => (
-    <div className="simplePage">
+    <div className={c.simplePage}>
         <MantineProvider defaultColorScheme="dark">
             <Age />
         </MantineProvider>

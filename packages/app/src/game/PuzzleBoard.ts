@@ -1,39 +1,7 @@
 import { createPuzzleRenderer } from './PuzzleRenderer';
-
-const MOVE_MS = 200;
-
-interface Piece {
-    row: number;
-    col: number;
-    idx: number;
-    group: number;
-    x: number;
-    y: number;
-    tween: { fromX: number; fromY: number; toX: number; toY: number; start: number } | null;
-    rightEdge: boolean;
-    leftEdge: boolean;
-    bottomEdge: boolean;
-    topEdge: boolean;
-    cornerRight: boolean;
-    cornerLeft: boolean;
-    cornerBottom: boolean;
-    cornerTop: boolean;
-}
-
-interface Member {
-    piece: Piece;
-    offsetX: number;
-    offsetY: number;
-}
-
-interface Drag {
-    grabX: number;
-    grabY: number;
-    members: Member[];
-    empty: Set<number>;
-}
-
-const easeInOut = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
+import { calcGroup } from './PuzzleGroup';
+import { stepTween } from './PuzzleTween';
+import type { Drag, Piece } from './PuzzleTypes';
 
 export function createPuzzleBoard(input: { canvas: HTMLCanvasElement; image: HTMLImageElement; cols: number; rows: number; onComplete: () => void }) {
     const { canvas, cols, rows, onComplete } = input;
@@ -59,8 +27,6 @@ export function createPuzzleBoard(input: { canvas: HTMLCanvasElement; image: HTM
         return row >= 0 && row < rows && col >= 0 && col < cols ? row * cols + col : null;
     };
 
-    const pieceAt = (row: number, col: number): Piece | undefined => (row >= 0 && row < rows && col >= 0 && col < cols ? cells[row * cols + col] : undefined);
-
     const pointer = (event: PointerEvent) => {
         const rect = canvas.getBoundingClientRect();
         return { x: event.clientX - rect.left, y: event.clientY - rect.top };
@@ -76,80 +42,6 @@ export function createPuzzleBoard(input: { canvas: HTMLCanvasElement; image: HTM
         requestFrame();
     };
 
-    const stepTween = (piece: Piece, now: number) => {
-        const { tween } = piece;
-        if (!tween) return;
-        const t = Math.min(Math.max((now - tween.start) / MOVE_MS, 0), 1);
-        const e = easeInOut(t);
-        piece.x = tween.fromX + (tween.toX - tween.fromX) * e;
-        piece.y = tween.fromY + (tween.toY - tween.fromY) * e;
-        if (t === 1) piece.tween = null;
-    };
-
-    const changeGroup = (fromGroupId: number, toGroupId: number) => {
-        for (const piece of pieces) {
-            if (piece.group === fromGroupId) piece.group = toGroupId;
-        }
-    };
-
-    const calcGroup = (): void => {
-        let merged = false;
-        for (let row = 0; row < rows; row++) {
-            for (let col = 0; col < cols; col++) {
-                const piece = cells[row * cols + col];
-
-                const right = pieceAt(row, col + 1);
-                if (right && piece.group !== right.group && piece.row === right.row && piece.col + 1 === right.col) {
-                    changeGroup(right.group, piece.group);
-                    merged = true;
-                }
-
-                const down = pieceAt(row + 1, col);
-                if (down && piece.group !== down.group && piece.col === down.col && piece.row + 1 === down.row) {
-                    changeGroup(down.group, piece.group);
-                    merged = true;
-                }
-            }
-        }
-        if (merged) calcGroup();
-        else refreshAppearance();
-    };
-
-    const refreshAppearance = () => {
-        for (const piece of pieces) {
-            const row = Math.floor(piece.idx / cols);
-            const col = piece.idx % cols;
-            const same = (r: number, c: number) => pieceAt(r, c)?.group === piece.group;
-
-            piece.rightEdge = !same(row, col + 1);
-            piece.leftEdge = !same(row, col - 1);
-            piece.topEdge = !same(row - 1, col);
-            piece.bottomEdge = !same(row + 1, col);
-
-            piece.cornerTop = false;
-            piece.cornerBottom = false;
-            piece.cornerLeft = false;
-            piece.cornerRight = false;
-
-            if (!piece.topEdge && !piece.rightEdge && !same(row - 1, col + 1)) {
-                piece.cornerTop = true;
-                piece.cornerRight = true;
-            }
-            if (!piece.rightEdge && !piece.bottomEdge && !same(row + 1, col + 1)) {
-                piece.cornerRight = true;
-                piece.cornerBottom = true;
-            }
-            if (!piece.bottomEdge && !piece.leftEdge && !same(row + 1, col - 1)) {
-                piece.cornerBottom = true;
-                piece.cornerLeft = true;
-            }
-            if (!piece.leftEdge && !piece.topEdge && !same(row - 1, col - 1)) {
-                piece.cornerLeft = true;
-                piece.cornerTop = true;
-            }
-        }
-    };
-
     const setup = () => {
         for (let i = 0; i < cols * rows; i++) {
             pieces.push({
@@ -162,7 +54,7 @@ export function createPuzzleBoard(input: { canvas: HTMLCanvasElement; image: HTM
         cells.forEach((piece, idx) => {
             piece.idx = idx;
         });
-        calcGroup();
+        calcGroup({ pieces, cells, rows, cols });
     };
 
     const draw = () => {
@@ -241,7 +133,7 @@ export function createPuzzleBoard(input: { canvas: HTMLCanvasElement; image: HTM
             moveTo(piece, idx);
         }
 
-        calcGroup();
+        calcGroup({ pieces, cells, rows, cols });
         if (pieces.every(piece => piece.idx === piece.row * cols + piece.col)) onComplete();
     };
 
@@ -252,9 +144,7 @@ export function createPuzzleBoard(input: { canvas: HTMLCanvasElement; image: HTM
         renderer.resize({ width, height, cell });
         for (const piece of pieces) {
             piece.tween = null;
-            const { x, y } = cellPos(piece.idx);
-            piece.x = x;
-            piece.y = y;
+            Object.assign(piece, cellPos(piece.idx));
         }
         requestFrame();
     };

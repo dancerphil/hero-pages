@@ -2,27 +2,18 @@ import { useState } from 'react';
 import { Button, Group, Stack, Text, TextInput, Title } from '@mantine/core';
 import { useNavigate } from 'react-router';
 import type { GameType, LobbyRoom } from '@hero-pages/games-core';
-import { apiPatchAuthMe } from '@/api/auth';
 import { apiPostGameRoom } from '@/api/game';
-import type { UserRow } from '@/shared/user';
 import { GAMES } from '@/constants/games';
 import { useGameSocket } from '@/hooks/useGameSocket';
-import { userRegion } from '@/regions/user';
 
-export function PageGamesHome(props: { user: UserRow }) {
-    const { user } = props;
+export function PageGamesHome() {
     const navigate = useNavigate();
-    const [username, setUsername] = useState(user.username);
     const [roomId, setRoomId] = useState('');
     const { data: rooms } = useGameSocket<LobbyRoom[]>('/api/games/lobby/ws');
 
     async function createRoom(game: GameType, ai: boolean) {
         const { id } = await apiPostGameRoom({ game, ai });
         navigate(`/games/room/${id}`);
-    }
-
-    async function saveUsername() {
-        userRegion.set(await apiPatchAuthMe({ username }));
     }
 
     return (
@@ -52,10 +43,6 @@ export function PageGamesHome(props: { user: UserRow }) {
                     </Group>
                 ))}
             </Stack>
-            <Group align="flex-end">
-                <TextInput label="昵称" value={username} onChange={event => setUsername(event.currentTarget.value)} />
-                <Button variant="subtle" onClick={saveUsername}>保存</Button>
-            </Group>
         </Stack>
     );
 }

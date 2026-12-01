@@ -28,7 +28,7 @@ export function AppGames() {
             </Group>
             {user && (
                 <Routes>
-                    <Route index element={<PageGamesHome user={user} />} />
+                    <Route index element={<PageGamesHome />} />
                     <Route path="room/:roomId" element={<PageGamesRoom />} />
                 </Routes>
             )}

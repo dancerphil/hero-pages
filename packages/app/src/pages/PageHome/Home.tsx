@@ -22,7 +22,7 @@ export const Home = () => {
 
                 <div className={c.title}>推荐</div>
                 <ListItem
-                    to="https://agents.dancerphil.com"
+                    to="/agents"
                     title="股票分析"
                     description="多智能体股票分析工作流"
                 />

@@ -1,0 +1,7 @@
+:root {
+    --sidebar-background: #f8fafc;
+}
+
+[data-mantine-color-scheme='dark'] {
+    --sidebar-background: #25262b;
+}

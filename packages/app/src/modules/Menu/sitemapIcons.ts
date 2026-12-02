@@ -1,5 +1,4 @@
 import {
-    IconArrowsExchange,
     IconBomb,
     IconBook,
     IconBrain,
@@ -29,11 +28,13 @@ import {
     IconTags,
     IconTrophy,
     IconUser,
+    IconWaveSine,
     type TablerIcon,
 } from '@tabler/icons-react';
 
 export const sitemapIcons: Record<string, TablerIcon> = {
     '': IconHome,
+    'agents': IconWaveSine,
     'achievement': IconTrophy,
     'admin': IconSettings,
     'medals': IconMedal,
@@ -63,5 +64,4 @@ export const sitemapIcons: Record<string, TablerIcon> = {
     'one-percent': IconPercentage,
     'read': IconBook,
     'tlp': IconQuote,
-    'trade': IconArrowsExchange,
 };

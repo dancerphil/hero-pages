@@ -8,6 +8,7 @@ interface __BaseEnv_Env {
 	RESEND_API_KEY: string;
 	OPENROUTER_API_KEY: string;
 	DEEPSEEK_API_KEY: string;
+	TUSHARE_TOKEN: string;
 	GAME_ROOM: DurableObjectNamespace<import("./src/server/index").GameRoom>;
 	GAME_LOBBY: DurableObjectNamespace<import("./src/server/index").GameLobby>;
 }

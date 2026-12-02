@@ -84,7 +84,7 @@ export const PageTlp = lazy(async () => {
     const m = await import('@/tlp');
     return { default: m.PageTlp };
 });
-export const PageTrade = lazy(async () => {
-    const m = await import('@/pages/PageTrade');
-    return { default: m.PageTrade };
+export const AppAgents = lazy(async () => {
+    const m = await import('@/agents');
+    return { default: m.AppAgents };
 });

@@ -3,6 +3,8 @@ import { createAuthRoutes, type MergeUser } from './auth';
 import type { AppEnv } from './session';
 import { achievementRoutes } from './achievement';
 import { adminRoutes } from './admin';
+import { agentSceneRoutes } from './agentScene';
+import { agentToolRoutes } from './agentTool';
 import { aiRoutes } from './ai';
 import { answerRoutes } from './answer';
 import { gameRoutes } from './gameRoute';
@@ -37,5 +39,7 @@ app.route('/api/novels', novelRoutes);
 app.route('/api/admin', adminRoutes);
 app.route('/api/games', gameRoutes);
 app.route('/api/ai', aiRoutes);
+app.route('/api/tool', agentToolRoutes);
+app.route('/api/scenes', agentSceneRoutes);
 
 export default app;

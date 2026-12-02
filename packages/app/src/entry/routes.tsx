@@ -8,6 +8,7 @@ import { AppGames } from './AppGames';
 import { AppMedals } from './AppMedals';
 import { AppUser } from './AppUser';
 import {
+    AppAgents,
     PageAdAnalyzer,
     PageAge,
     PageAnnotate,
@@ -29,13 +30,13 @@ import {
     PageOnePercent,
     PageRead,
     PageTlp,
-    PageTrade,
 } from './AppLazyPages';
 import { AppPuzzle } from './AppPuzzle';
 
 export const routes: RouteObject[] = [
     { index: true, element: <PageHome />, handle: { title: '张振衣' } },
     { path: 'achievement/*', element: <AppAchievement /> },
+    { path: 'agents/*', element: <AppAgents /> },
     { path: 'admin/*', element: <AppAdmin /> },
     { path: 'medals/*', element: <AppMedals /> },
     { path: 'user/*', element: <AppUser /> },
@@ -64,5 +65,4 @@ export const routes: RouteObject[] = [
     { path: 'one-percent', element: <PageOnePercent />, handle: { title: '每天百分之一' } },
     { path: 'read/:uuid?', element: <PageRead />, handle: { title: 'read' } },
     { path: 'tlp', element: <PageTlp />, handle: { title: '逻辑哲学论' } },
-    { path: 'trade', element: <PageTrade />, handle: { title: 'trade agents' } },
 ];

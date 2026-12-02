@@ -1,0 +1,73 @@
+.splitter {
+    min-height: 100dvh;
+}
+
+.navbar {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding: var(--mantine-spacing-xs) 0;
+    background-color: var(--sidebar-background);
+}
+
+.desktopNavbar {
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+}
+
+.navigation {
+    flex: 1;
+    min-height: 0;
+}
+
+.mainPane {
+    min-width: 0;
+    overflow: visible;
+}
+
+.main {
+    position: relative;
+    min-height: 100dvh;
+    background: var(--mantine-color-body);
+}
+
+.item {
+    display: flex;
+    align-items: center;
+    gap: var(--mantine-spacing-xs);
+    margin: 0 var(--mantine-spacing-xs);
+    padding: 6px var(--mantine-spacing-sm);
+    border-radius: var(--mantine-radius-sm);
+    color: var(--mantine-color-text);
+    font-size: var(--mantine-font-size-sm);
+    text-align: left;
+    text-decoration: none;
+    background: transparent;
+    border: none;
+}
+
+.interactive {
+    cursor: pointer;
+}
+
+/* button 不像 a 那样自动撑满，需显式占满（减去左右各 1 个 spacing-xs 的 margin） */
+button.item {
+    width: calc(100% - 2 * var(--mantine-spacing-xs));
+}
+
+.interactive:hover {
+    background-color: var(--mantine-color-default-hover);
+}
+
+.item[data-active='true'] {
+    background-color: var(--mantine-primary-color-light);
+}
+
+.label {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}

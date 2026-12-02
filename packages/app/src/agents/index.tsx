@@ -1,7 +1,6 @@
 import { useEffect } from 'react';
 import { Navigate, Route, Routes } from 'react-router';
 import { IconWaveSine } from '@tabler/icons-react';
-import { ModalsProvider } from '@mantine/modals';
 import { ModalAuth } from '@/components/Modal/ModalAuth';
 import { userRegion } from '@/regions/user';
 import { LayoutChat } from './components/LayoutChat';
@@ -25,7 +24,7 @@ export const AppAgents = () => {
     );
 
     return (
-        <ModalsProvider>
+        <>
             <LayoutChat icon={<IconWaveSine size={16} />} label="AI 股票分析助手">
                 <Routes>
                     <Route index element={<Home />} />
@@ -42,6 +41,6 @@ export const AppAgents = () => {
                     closeAuthModal();
                 }}
             />
-        </ModalsProvider>
+        </>
     );
 };

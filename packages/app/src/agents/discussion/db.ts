@@ -14,13 +14,24 @@ interface MessageRow {
 const RETENTION_MS = 30 * 24 * 60 * 60 * 1000;
 
 const getDb = memoize(() => new Promise<IDBDatabase>((resolve, reject) => {
-    const request = indexedDB.open('agents', 1);
-    request.addEventListener('upgradeneeded', () => {
-        request.result.createObjectStore('discussions', { keyPath: 'uuid' });
-        const messages = request.result.createObjectStore('messages', { keyPath: ['discussionUuid', 'seq'] });
-        messages.createIndex('discussionUuid', 'discussionUuid');
+    const request = indexedDB.open('agents', 2);
+    request.addEventListener('upgradeneeded', (event) => {
+        if (event.oldVersion < 1) {
+            request.result.createObjectStore('discussions', { keyPath: 'uuid' });
+        }
+        if (event.oldVersion < 2) {
+            const messages = request.result.createObjectStore('messages', { keyPath: ['discussionUuid', 'seq'] });
+            messages.createIndex('discussionUuid', 'discussionUuid');
+        }
     });
-    request.addEventListener('success', () => resolve(request.result));
+    request.addEventListener('success', () => {
+        const db = request.result;
+        db.addEventListener('versionchange', () => {
+            db.close();
+            getDb.cache.clear();
+        });
+        resolve(db);
+    });
     request.addEventListener('error', () => reject(request.error));
 }));
 

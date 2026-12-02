@@ -1,7 +1,8 @@
 import { Suspense, useEffect } from 'react';
-import { MantineProvider } from '@mantine/core';
+import { ModalsProvider } from '@mantine/modals';
 import { Notifications } from '@mantine/notifications';
 import { matchRoutes, useLocation, useRoutes } from 'react-router';
+import { MantineProvider } from '@/components/MantineProvider';
 import { MenuNav } from '@/modules/Menu/MenuNav';
 import { loadUser } from '@/regions/user';
 import { routes } from './routes';
@@ -21,9 +22,11 @@ export function App() {
 
     return (
         <MantineProvider>
-            <Notifications />
-            <MenuNav routes={routes} />
-            <Suspense fallback={null}>{element}</Suspense>
+            <ModalsProvider>
+                <Notifications />
+                <MenuNav routes={routes} />
+                <Suspense fallback={null}>{element}</Suspense>
+            </ModalsProvider>
         </MantineProvider>
     );
 }

@@ -1,3 +1,7 @@
+* {
+  box-sizing: border-box;
+}
+
 .lucide {
   width: 1em;
   height: 1em;

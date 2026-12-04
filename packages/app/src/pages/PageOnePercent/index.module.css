@@ -8,9 +8,6 @@
   --warn: #7a5a10;
   --danger: #8b2020;
 }
-
-* { box-sizing: border-box; margin: 0; padding: 0; }
-
 .body {
   background: var(--bg);
   color: var(--text);

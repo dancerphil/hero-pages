@@ -25,6 +25,31 @@ export const checkWinAt = ({ board, pos, player }: { board: GomokuBoard; pos: nu
     });
 };
 
+export const winningLineAt = ({ board, pos, player }: { board: GomokuBoard; pos: number; player: GomokuPlayer }) => {
+    const r = Math.floor(pos / SIZE);
+    const c = pos % SIZE;
+    const run = (dr: number, dc: number) => {
+        const cells: number[] = [];
+        for (let s = 1; s < 5; s++) {
+            const nr = r + dr * s;
+            const nc = c + dc * s;
+            if (!inBounds(nr, nc) || board[idx(nr, nc)] !== player) break;
+            cells.push(idx(nr, nc));
+        }
+        return cells;
+    };
+    for (const [dr, dc] of DIRS) {
+        const before = run(-dr, -dc);
+        const after = run(dr, dc);
+        if (before.length + after.length + 1 >= 5) {
+            const line = [...before.toReversed(), pos, ...after];
+            const start = Math.max(0, before.length - 4);
+            return line.slice(start, start + 5);
+        }
+    }
+    return null;
+};
+
 export const checkWinAny = (board: GomokuBoard): GomokuPlayer | null => {
     for (let i = 0; i < board.length; i++) {
         const v = board[i];

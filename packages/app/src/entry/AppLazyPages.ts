@@ -16,10 +16,6 @@ export const PageAnnotate = lazy(async () => {
     const m = await import('@/pages/PageAnnotate');
     return { default: m.PageAnnotate };
 });
-export const PageAntiGomoku = lazy(async () => {
-    const m = await import('@/pages/PageAntiGomoku');
-    return { default: m.PageAntiGomoku };
-});
 export const PageAsyncAwaitCookbook = lazy(async () => {
     const m = await import('@/pages/PageAsyncAwaitCookbook');
     return { default: m.PageAsyncAwaitCookbook };

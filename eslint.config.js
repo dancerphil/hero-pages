@@ -10,6 +10,7 @@ export default [
     {
         rules: {
             'unicorn/prefer-https': 'off',
+            'max-lines': 'error',
         },
     },
     {

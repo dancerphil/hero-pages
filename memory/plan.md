@@ -1,73 +1,92 @@
-我需要你把 ~/github/trade 和 ~/seniverse/pmos-kanban-zelda/packages/chat 共同迁移到当前代码库的 app/src/agents 下作为一个新页面。核心的背景如下：
+# 五子棋与反五子棋合并计划
 
-~/github/trade 是我一开始开发的重前端，轻后端的应用，后来我把它迁移到 ~/seniverse/pmos-kanban-zelda/packages/chat 改为重后端的应用，并且同时支持了一个电力交易 agent。
+目标：反五子棋不再是独立页面，而是 `/gomoku` 页面内的一个模式。两种模式共用同一个棋盘组件和同一套对局流程，只在规则、AI、文案上不同。
 
-但是重后端的方案下，产生了很多体验上的问题，所以我决定回到前端管理对话。
+难度：中低。不涉及新算法，主要工作是把两个页面的状态流程合并，并删除旧页面。
 
-一些倾向：
+## 现状对比
 
-1. 大部分代码延续 ~/seniverse/pmos-kanban-zelda/packages/chat，因为这是后面改的内容。但去掉后端的 stream 改为后端 proxy，前端处理 stream。
+| 项目 | 五子棋 `PageGomoku` | 反五子棋 `PageAntiGomoku` |
+| --- | --- | --- |
+| 胜负判定 | `winningLineAt`：自己连五获胜 | `losingLine`：自己连五判负 |
+| 获胜方 | 连五的一方 | 连五的一方的对手 |
+| AI | `gomokuMove` + ONNX 模型（可选） | `antiGomokuMove`，纯启发式，无模型 |
+| AI 耗时 | 2000 ms MCTS | 500 ms MCTS |
+| 高亮 | `winningLine`（获胜五连） | 用 `losingLine` 作为 `winningLine` 传入 `BoardLine` |
+| 模型下拉框 | 有 | 无 |
+| 文案 | 你赢了 / AI 赢了 / 平局 | 你赢了（AI 连成五子）/ AI 输了（你连成五子） |
 
-2. 后端会有一个纯 openrouter 的转发，唯一的目的是隐藏 api-key，其他的都是纯转发，前端管理状态
+两者都已经是人执黑先手，棋盘渲染都用 `components/Board/BoardLine.tsx`（已支持 `winningLine`）。
 
-3. tool 调用保留在后端，并且作为 api 提供，使用 node 放在 server 里
+## 方案：同一页面切换模式（已选定）
 
-4. 不迁移电力交易 agent
+### 1. 模式配置
 
-5. scenes 保存在后端，现有的机制均保留
----
+在 `PageGomoku/index.tsx` 内定义一份模式配置，两种模式各一份：
 
-## 澄清结论（实现依据）
+- `standard`：
+  - 判定：`winningLineAt`，落子方连五则落子方获胜。
+  - AI：`gomokuMove`，`evaluate` 来自当前选中的模型，`cPuct` 来自模型。
+  - 文案：你赢了 / AI 赢了 / 平局 / 轮到你（黑）/ AI 思考中…
+- `anti`：
+  - 判定：`losingLine`，落子方连五则落子方判负，获胜方为对手。
+  - AI：`antiGomokuMove({ board, player: 'white' })`，同步函数。
+  - 文案：你赢了（AI 连成五子）/ AI 输了（你连成五子）/ 平局 / 轮到你（黑）/ AI 思考中…
 
-**运行与存储**
-- 工具放在 `packages/app/src/server`，跑在 Cloudflare Worker 上，不用 Node 专有模块。
-- Scenes 存 D1 新表（`scenes`），`owner` 归属用户，所有接口需要登录（`requireUser`）。
-- 讨论记录存浏览器 IndexedDB，保留 30 天。
-- 无 Postgres，无 cron，无由定时任务发起的讨论。
+配置只包含“这一步是否结束对局、结束时的获胜方”和“AI 怎么走”。其它流程（落子、胜负状态、平局、重开、高亮、`nextPaint`）共用一份代码。
 
-**股票数据**
-- 股票列表：一次性脚本把 tushare `stock_basic` 导入 D1 表 `stock`，之后手动更新。
-- tushare 请求通过 `fetch` 发到 `https://api.tushare.pro`，token 沿用环境变量 `TUSHARE_TOKEN`。
-- 行情接口缓存：Cloudflare Cache API，替换 chat 的进程内 `cached`。
-- 工具范围：日线、基本面指标、资金流向、龙虎榜，四个全部保留。
+### 2. 共用流程
 
-**新闻搜索**
-- `webSearch`、`webSearchRecentNews` 在后端执行，用服务端 `OPENROUTER_API_KEY` 调用，基于 `@hero-u/ai` 的 `createWebSearchTool`。
+`place(pos)` 的流程保持现有结构：
 
-**读网页**
-- 去掉 `readUrl`，不引入 `officeparser`。
+1. 人类落子，更新棋盘和 `lastMove`。
+2. 调用模式配置判断是否结束对局。结束则设置 `winner` 与 `winningLine` 并返回。
+3. 若棋盘已满（平局）则返回。
+4. 设置 `thinking`，`await nextPaint()`，再计算 AI 落子。
+5. AI 落子后再做一次同样的结束判定。
 
-**模型与编排**
-- 模型只走 OpenRouter，`server/ai.ts` 增加透传路由 `/api/ai/openrouter/*`，`requireUser` 鉴权。
-- 多 agent 讨论由前端驱动，沿用 `UIMessage` 流格式。
+`nextPaint` 必须保留在共用流程里。反向模式的 AI 同样同步阻塞约 500 ms，不加这一步会出现上一轮修过的“落子不显示”问题。
 
-**权限与路由**
-- `/agents` 页面需要登录。
-- 删除 `/trade` 路由和 `pages/PageTrade`，`/agents` 替代它。
+`winner` 统一存获胜方。反向模式在判负时，`winner` 设为对手。
 
-**代码位置**
-- 前端：`packages/app/src/agents/`（页面入口 `index.tsx`，其余按 chat 的目录结构组织）。
-- 后端：`packages/app/src/server/` 下新增 `agentTool.ts`（工具路由）、`agentScene.ts`（scenes 路由），`ai.ts` 增加 openrouter 透传。
-- 迁移：`migrations/` 新增 scenes、stock 表。
+### 3. UI
 
-## 实现进度
+- 在状态文案上方加 `SegmentedControl`，选项为“标准 / 反向”。切换模式时清空棋盘（相当于重新开始）。
+- 模型下拉框只在 `standard` 模式渲染。
+- 底部说明文字：`standard` 显示“15×15 交点落子 · 五子连珠 · {modelId}”，`anti` 显示“15×15 交点落子 · 先连五者负”。
 
-已完成：
-- 后端：`/api/tool/*`（股票数据 + 新闻搜索）、`/api/scenes`、`/api/ai/openrouter/*` 透传；迁移 `0013_agents.sql`；`scripts/sync-stocks.ts`。
-- 前端：`src/agents/`（`/agents` 路由，懒加载）：
-  - 运行时：`ai/models.ts`（OpenRouter 经代理）、`ai/tools.ts`（股票工具 + 新闻搜索，调用后端 API）、`ai/discussion.ts`（逐个 agent 流式发言、追问、标题总结）。
-  - 存储：`db.ts`（IndexedDB，30 天过期）。
-  - 页面：开始讨论（场景 + 参数）、讨论详情（自动跑首轮、追问）。
+### 4. 删除与路由
 
-未完成：
-- 场景编辑页（chat 的 SceneConfig，约 1000 行）尚未迁移，目前只能通过接口或数据库写入场景。
-- `/trade` 路由与 `pages/PageTrade` 尚未删除，等场景编辑页完成后再删。
-- 历史讨论列表仅在开始页展示，chat 的侧边栏导航未迁移。
-- 未在浏览器中端到端验证（需要登录态、OpenRouter 与 tushare 的密钥）。
+- 删除 `packages/app/src/pages/PageAntiGomoku/`。
+- `packages/app/src/entry/routes.tsx`：删除 `PageAntiGomoku` 的 import 与 `{ path: 'anti-gomoku' ... }`。
+- `packages/app/src/entry/AppLazyPages.ts`：删除 `PageAntiGomoku` 的 lazy 导出。
+- `packages/app/src/modules/Menu/sitemapIcons.ts`：删除 `'anti-gomoku'` 条目。侧边栏由路由生成，删除路由后菜单项自然消失。
+- `packages/games-core` 下的反五子棋逻辑（`ai/anti-gomoku.ts`、`ai/anti-gomoku-evaluate.ts`、`anti-gomoku.ts` 类型）保留不动。
+- 与现有 `packages/games-core/src/anti-gomoku.ts` 里的 `AntiGomokuPlayer` 类型重复，可选地统一为 `GomokuPlayer`。这一步不影响功能，可以不做。
 
-## 实现进度（第二轮）
+### 5. 待确认的小问题
 
-- 场景编辑页已迁移：`src/agents/scene/`（`/agents/scene`），保留 chat 的读写模式、拖拽排序、Prompt 片段重命名联动、复刻、导入导出、删除。cron 与场景助手（AI 改场景）未迁移（前者按决定去掉，后者在 chat 中未被使用）。
-- 场景改为全员可见，仅所有者可编辑和删除（与 chat 一致）。
-- `/trade` 路由、`pages/PageTrade`、菜单图标已删除；首页“股票分析”链接改为 `/agents`。
-- 工具仅保留 `fundamentalDailyOfMonth`、`marketDailyOfMonth`、`moneyflowOfMonth`、`topListRecent`、`webSearchRecentNews`。
+- 旧地址 `/anti-gomoku` 删除后直接 404。是否需要加一条重定向到 `/gomoku`？默认不加。
+- `memory/handoff.md` 仍然指向本文件作为“第一轮规划”。本文件已被覆盖，那段引用会失效，需要决定是否同步修改 handoff.md。
+
+## 实施顺序
+
+1. 在 `PageGomoku/index.tsx` 中加入模式配置、模式切换和共用流程，保持标准模式行为不变。
+2. 接入反向模式的判定和 AI，只在 `anti` 模式下隐藏模型下拉框。
+3. 删除 `PageAntiGomoku` 与 routes、AppLazyPages、sitemapIcons 中的引用。
+4. 运行 `tsc --noEmit`、`eslint`，确认 `packages/games-core` 测试仍然通过。
+
+## 验证
+
+自动：
+
+- `packages/app` 的 `tsc --noEmit` 与 `eslint` 通过。
+- `packages/games-core` 的 `vitest run` 全部通过（已有 66 个测试）。
+
+手动（浏览器，`pnpm dev`）：
+
+- 标准模式：模型下拉框可见，AI 能正常落子，人连五获胜、AI 连五获胜、平局三种结局文案正确，高亮正确。
+- 反向模式：模型下拉框隐藏；人连五判负（AI 获胜）、AI 连五判负（人获胜）文案正确，高亮为判负的五连。
+- 切换模式时棋盘清空，之前的结束状态被重置。
+- 两种模式下人落子后棋子立即显示，不等 AI 完成（`nextPaint` 生效）。
+- 侧边栏不再出现“反五子棋”，访问 `/anti-gomoku` 的结果符合待确认的决定。

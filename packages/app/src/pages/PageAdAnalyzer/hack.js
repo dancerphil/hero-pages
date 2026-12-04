@@ -3,7 +3,7 @@
 // @name         Auto M/D/G/R/C
 // @namespace    https://tampermonkey.net/
 // @version      2026-11-16
-// @description  自动依次按 C→G→R→D→M，五个方形按钮右对齐、垂直错开固定在右上角，共用一个 1000ms 定时器；【C9】【IC4】互斥开关，开启后按 9 派发对应 chain
+// @description  自动依次按 C→G→R→D→M，五个方形按钮右对齐、垂直错开固定在右上角，共用一个 1000ms 定时器；【C9】【IC4】【IC5】互斥开关，开启后按 9 派发对应 chain
 // @author       You
 // @match        https://g1tyx.github.io/antimatter-dimensions/new/
 // @icon         https://www.google.com/s2/favicons?sz=64&domain=github.io
@@ -275,6 +275,7 @@
         let k = { key: token, code: `Digit${token}`, keyCode: 48 + Number(token) };
         if (shift) k = { key: 'T', code: 'KeyT', keyCode: 84, shiftKey: true };
         if (token === 'd') k = { key: 'd', code: 'KeyD', keyCode: 68 };
+        if (token === 'm') k = { key: 'm', code: 'KeyM', keyCode: 77 };
         if (shift) el.dispatchEvent(makeEvent('keydown', { ...SHIFT_KEY, shiftKey: true }));
         el.dispatchEvent(makeEvent('keydown', k));
         el.dispatchEvent(makeEvent('keypress', k));
@@ -282,14 +283,17 @@
         if (shift) el.dispatchEvent(makeEvent('keyup', SHIFT_KEY));
     }
 
-    // 依次派发 items 中的每个按键，每个之间用 setTimeout 衔接（间隔 gap 毫秒）；再次启动会从头重新开始，切换模式时停止
+    // 依次派发 head 中的每个按键，之后循环派发 loop，每个之间用 setTimeout 衔接（间隔 gap 毫秒）；再次启动或切换模式时停止
     let chainId = 0;
-    function startChain(items, gap = 0) {
+    function startChain({ head, loop = [], gap = 0 }) {
         const id = ++chainId;
         let i = 0;
         (function step() {
-            if (id !== chainId || i >= items.length) return;
-            pressToken(items[i++]);
+            if (id !== chainId) return;
+            if (i < head.length) pressToken(head[i]);
+            else if (loop.length) pressToken(loop[(i - head.length) % loop.length]);
+            else return;
+            i++;
             setTimeout(step, gap);
         })();
     }
@@ -299,21 +303,27 @@
 
     /* ---------- 【C9】与【IC4】：互斥开关，开启后按 9 派发对应 chain ---------- */
     const C9_ITEMS = ['d', ...SEQUENCE_ITEMS];
-    const IC4_ITEMS = ['7', '6', '5', '4', '3', '2', '1', '8', '8', '8', '8'];
-    let mode = null; // 'c9' | 'ic4' | null
+    const IC5_ITEMS = ['4', '5', '6', '7'];
+    const NINE_CHAINS = {
+        c9: { head: C9_ITEMS },
+        ic4: { head: ['d', 'm', 'm', 'm', 'm'], loop: ['7', '6', '5', '4', '3', '2', '1', '8', '8', '8', '8'], gap: 10 },
+        ic5: { head: IC5_ITEMS },
+    };
+    let mode = null; // 'c9' | 'ic4' | 'ic5' | null
 
     // 自动按键的合成事件不处理
     function onNineKey(e) {
         if (!e.isTrusted || e.key !== '9' || !mode) return;
-        if (mode === 'c9') startChain(C9_ITEMS);
-        else startChain(IC4_ITEMS, 50);
+        startChain(NINE_CHAINS[mode]);
     }
     window.addEventListener('keydown', onNineKey, { capture: true });
 
     const c9Btn = createSquare('C9', PLANNER_TOP);
     const ic4Btn = createSquare('IC4', PLANNER_TOP + SIZE + GAP_Y);
+    const ic5Btn = createSquare('IC5', PLANNER_TOP + 2 * (SIZE + GAP_Y));
     c9Btn.title = '显示购买规划并按 9 派发 SEQUENCE（点击开关）';
-    ic4Btn.title = '按 9 派发 76543218888（点击开关）';
+    ic4Btn.title = '按 9 派发 dmmmm，然后循环 76543218888（点击开关）';
+    ic5Btn.title = '按 9 派发 4567（点击开关）';
 
     function paintModeBtn(btn, on) {
         btn.style.backgroundColor = on ? '#d4f8e8' : '#ffffff';
@@ -326,6 +336,7 @@
         clearPlannerMarks();
         paintModeBtn(c9Btn, mode === 'c9');
         paintModeBtn(ic4Btn, mode === 'ic4');
+        paintModeBtn(ic5Btn, mode === 'ic5');
     }
 
     c9Btn.addEventListener('click', (e) => {
@@ -337,6 +348,11 @@
         e.preventDefault();
         e.stopPropagation();
         setMode('ic4');
+    });
+    ic5Btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        setMode('ic5');
     });
 
     /* ---------- 全局控制 ---------- */
@@ -375,6 +391,7 @@
         stopChain();
         c9Btn.remove();
         ic4Btn.remove();
+        ic5Btn.remove();
         PRESS_ORDER.forEach((k) => {
             enabled[k] = false;
         });
@@ -386,6 +403,6 @@
 
     window.__mAuto = api;
 
-    console.log('右上角已注入七个方形按钮（M / D / G / R / C / C9 / IC4），共用一个 1000ms 定时器，按 C → G → R → D → M 依次触发；C9 / IC4 互斥开关，开启后按 9 派发对应 chain。');
+    console.log('右上角已注入八个方形按钮（M / D / G / R / C / C9 / IC4 / IC5），共用一个 1000ms 定时器，按 C → G → R → D → M 依次触发；C9 / IC4 / IC5 互斥开关，开启后按 9 派发对应 chain。');
     console.log('控制命令示例：__mAuto.m.start() / __mAuto.d.stop() / __mAuto.startAll() / __mAuto.destroy()');
 })();

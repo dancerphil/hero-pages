@@ -47,7 +47,6 @@ export const sitemapIcons: Record<string, TablerIcon> = {
     'ad-analyzer': IconChartBar,
     'age': IconCalendar,
     'annotate': IconTags,
-    'anti-gomoku': IconCircleDot,
     'async-await-cookbook': IconCode,
     'background': IconPhoto,
     'capital': IconCoin,
